@@ -212,7 +212,10 @@ export const purgeCssOptions = (
 		deep: [...BASE_SAFELIST.deep, ...(safelist.deep ?? [])],
 		greedy: safelist.greedy ?? [],
 	},
-	keyframes: true,
+	// false: it only reads animation names from rules with a selector, so it
+	// deleted keyframes named inside a nested @media or @supports, and those
+	// scroll-driven animations ran with no keyframes at all.
+	keyframes: false,
 	// false: it dropped a `local()` fallback face (e.g. "Barlow Fallback")
 	// even though font-family uses it.
 	fontFace: false,
