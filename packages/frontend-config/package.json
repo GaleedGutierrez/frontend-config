@@ -1,6 +1,6 @@
 {
 	"name": "@galeedgutierrez/frontend-config",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Shared front-end configs (stylelint, Prettier, commitlint, PostCSS, UnoCSS, markdownlint, textlint, Lighthouse CI, lint-staged) and an Astro integration with the post-build CSS, font and CSP steps.",
 	"keywords": [
 		"astro",
