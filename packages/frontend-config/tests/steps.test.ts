@@ -32,6 +32,9 @@ const CSS = [
 	String.raw`.grid-cols-\[1fr_1px_1fr\] { grid-template-columns: 1fr 1px 1fr; }`,
 	'.unused { color: red; }',
 	'.used:hover { opacity: 0.5; }',
+	// Named only from a nested at-rule, where PurgeCSS never looks.
+	'.used { @media (prefers-reduced-motion: no-preference) { animation: spin 1s; } }',
+	'@keyframes spin { to { rotate: 1turn; } }',
 ].join('\n');
 
 /**
@@ -80,6 +83,8 @@ describe('post-build steps', () => {
 		expect(style).not.toContain('.unused');
 		expect(style).toContain('1fr 1px 1fr');
 		expect(style).toContain(':hover');
+		// ...and a keyframe an animation names inside a nested @media.
+		expect(style).toContain('@keyframes spin');
 		// pruneCssVariables: the unread custom property is gone.
 		expect(style).toContain('--used');
 		expect(style).not.toContain('--unused');
