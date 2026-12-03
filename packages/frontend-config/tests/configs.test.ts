@@ -150,4 +150,8 @@ describe('option builders', () => {
 			JSON.stringify(lighthouse({ paths: ['/', '/404.html'] })),
 		).toContain('"http://localhost/404.html"');
 	});
+
+	it("warns on Partytown's back/forward cache evictions", () => {
+		expect(JSON.stringify(lighthouse())).toContain('"bf-cache":"warn"');
+	});
 });
