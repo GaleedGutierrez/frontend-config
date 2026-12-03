@@ -1,5 +1,13 @@
 # @galeedgutierrez/frontend-config
 
+## 0.2.0
+
+### Minor Changes
+
+- f883400: Stylelint allows container query units (`cqw`, `cqh`, `cqi`, `cqb`, `cqmin`,
+  `cqmax`), so a component can size itself from its container instead of the
+  viewport.
+
 ## 0.1.1
 
 ### Patch Changes
