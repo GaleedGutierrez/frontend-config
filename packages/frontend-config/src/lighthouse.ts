@@ -78,6 +78,11 @@ export const lighthouse = ({
 							{ maxNumericValue: maxBytes },
 						],
 						'is-crawlable': 'off',
+						// Partytown's service worker sometimes messages a page as it
+						// enters the back/forward cache, which evicts it. Chrome
+						// rates this "Not actionable", so it warns instead of failing
+						// at random.
+						'bf-cache': 'warn',
 					},
 				},
 				{
