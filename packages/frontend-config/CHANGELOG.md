@@ -1,5 +1,13 @@
 # @galeedgutierrez/frontend-config
 
+## 0.2.1
+
+### Patch Changes
+
+- 945cc6c: Lighthouse CI warns on `bf-cache` instead of failing: Partytown's service
+  worker sometimes evicts a page from the back/forward cache, which Chrome rates
+  "Not actionable".
+
 ## 0.2.0
 
 ### Minor Changes
