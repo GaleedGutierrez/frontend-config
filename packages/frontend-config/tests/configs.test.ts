@@ -108,6 +108,14 @@ describe('stylelint', () => {
 			lintCss('.a-button:focus-visible {\n\toutline: none;\n}\n'),
 		).resolves.toContain('declaration-property-value-disallowed-list');
 	});
+
+	it('accepts container query units', async () => {
+		await expect(
+			lintCss(
+				'.a-card {\n\tcontainer-type: inline-size;\n}\n\n.a-title {\n\tpadding: 1cqw 1cqh;\n\tmargin: 1cqi 1cqb;\n\tfont-size: clamp(1cqmin, 2rem, 1cqmax);\n}\n',
+			),
+		).resolves.toStrictEqual([]);
+	});
 });
 
 describe('postcss', () => {
