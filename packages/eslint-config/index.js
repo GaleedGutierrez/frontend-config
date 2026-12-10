@@ -87,10 +87,7 @@ const REACT_CONFIGS = [
 			'@eslint-react/dom-no-unknown-property': 'error',
 			'@eslint-react/jsx-no-useless-fragment': 'error',
 			'@eslint-react/no-array-index-key': 'error',
-			'@eslint-react/no-set-state-in-component-did-update': 'error',
-			'@eslint-react/no-set-state-in-component-will-update': 'error',
 			'@eslint-react/no-unstable-context-value': 'error',
-			'@eslint-react/no-unused-state': 'error',
 			'@eslint-react/use-state': 'error',
 
 			'@stylistic/jsx-closing-bracket-location': [

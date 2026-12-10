@@ -54,17 +54,38 @@ const LIST_WITH_INDEX_KEYS = [
 	'',
 ].join('\n');
 
-describe('react option', () => {
-	it('leaves React rules out by default', async () => {
-		const eslint = eslintWith();
+const REACT_PLUGINS = new Set([
+	'@eslint-react',
+	'react-refresh',
+	'testing-library',
+]);
 
-		await expect(
-			rulesOf(eslint, 'src/app.tsx', '@eslint-react/'),
-		).resolves.toStrictEqual([]);
-		await expect(
-			rulesOf(eslint, 'tests/app.test.tsx', 'testing-library/'),
-		).resolves.toStrictEqual([]);
-	});
+describe('react option', () => {
+	it.each([undefined, false])(
+		'leaves React out when the option is %s',
+		async (isReact) => {
+			const eslint = eslintWith(isReact);
+
+			for (const file of [
+				'src/app.ts',
+				'src/app.tsx',
+				'src/app.jsx',
+				'tests/app.test.ts',
+				'tests/app.test.tsx',
+			]) {
+				// eslint-disable-next-line no-await-in-loop -- one file at a time keeps the failure readable
+				const config = (await eslint.calculateConfigForFile(file)) as {
+					plugins: Record<string, unknown>;
+				};
+
+				expect(
+					Object.keys(config.plugins).filter((name) =>
+						REACT_PLUGINS.has(name),
+					),
+				).toStrictEqual([]);
+			}
+		},
+	);
 
 	it('adds the React and Fast Refresh rules to components', async () => {
 		const eslint = eslintWith(true);
@@ -115,16 +136,35 @@ describe('react option', () => {
 		).resolves.not.toContain('@eslint-react/no-unused-props');
 	});
 
-	// ESLint checks that every configured rule exists only when it lints, so a
-	// rule a plugin renames or drops fails here instead of in a project.
+	// ESLint checks that every configured rule exists only when it lints: a
+	// rule a plugin renames or drops throws, or reports "Could not find" or
+	// "Definition for rule", here instead of in a project.
 	it.each(['src/app.tsx', 'src/app.jsx', 'tests/app.test.tsx'])(
 		'configures only rules that exist, in %s',
 		async (file) => {
-			await expect(
-				eslintWith(true).lintText('export {};\n', {
-					filePath: `${cwd}/${file}`,
-				}),
-			).resolves.toHaveLength(1);
+			const [result] = await eslintWith(true).lintText('export {};\n', {
+				filePath: `${cwd}/${file}`,
+			});
+
+			expect(
+				result?.messages
+					.map(({ message }) => message)
+					.filter((message) =>
+						/could not find|definition for rule/iu.test(message),
+					),
+			).toStrictEqual([]);
 		},
 	);
+
+	it('lints a clean component without reports', async () => {
+		const [result] = await eslintWith(true).lintText(
+			LIST_WITH_INDEX_KEYS.replace('(item, index)', '(item)').replace(
+				'key={index}',
+				'key={item}',
+			),
+			{ filePath: `${cwd}/src/list.jsx` },
+		);
+
+		expect(result?.messages).toStrictEqual([]);
+	});
 });

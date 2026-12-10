@@ -53,7 +53,8 @@ fresh clone, because Prettier and commitlint load the built `frontend-config`.
   aliases), `astro.json` (extends `astro/tsconfigs/strict`, `base.json` and
   `paths.json`) and `react.json` (extends `base.json` and `paths.json`, adds the
   Vite bundler settings). Paths, `include` and `exclude` use `${configDir}` so
-  they resolve from the project, not from `node_modules`.
+  they resolve from the project, not from `node_modules`. Its tests resolve each
+  preset with TypeScript from a throwaway project.
 - `packages/eslint-config/`: plain JS (`index.js`) with hand-written types
   (`index.d.ts`), so it needs no build.
   `galeed({ tsconfigRootDir, ignores, react })` returns the flat config array.
