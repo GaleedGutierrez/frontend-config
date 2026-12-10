@@ -1,12 +1,13 @@
 /**
  * `@galeedgutierrez/eslint-config`: the ESLint flat config of every project.
  *
- * Shared template: front end, back end and CLI. The React block (commented
- * out), the class-ordering rules and the extra globals and folders are
+ * Shared template: front end, back end and CLI. The React rules (the `react`
+ * option), the class-ordering rules and the extra globals and folders are
  * deliberate even where a project doesn't use them.
  */
 // import { FlatCompat } from '@eslint/eslintrc';
 import eslint from '@eslint/js';
+import eslintReact from '@eslint-react/eslint-plugin';
 import stylistic from '@stylistic/eslint-plugin';
 import vitest from '@vitest/eslint-plugin';
 import { defineConfig } from 'eslint/config';
@@ -18,12 +19,11 @@ import { configs as jsdocConfigs } from 'eslint-plugin-jsdoc';
 import { configs as jsoncConfigs } from 'eslint-plugin-jsonc';
 import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import playwright from 'eslint-plugin-playwright';
-// import reactPlugin from 'eslint-plugin-react';
-// import reactHooks from 'eslint-plugin-react-hooks';
-// import reactRefresh from 'eslint-plugin-react-refresh';
+import { reactRefresh } from 'eslint-plugin-react-refresh';
 import pluginSecurity from 'eslint-plugin-security';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import sortClassMembers from 'eslint-plugin-sort-class-members';
+import testingLibrary from 'eslint-plugin-testing-library';
 import tsdoc from 'eslint-plugin-tsdoc';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import unusedImports from 'eslint-plugin-unused-imports';
@@ -53,6 +53,115 @@ const FILENAME_CASE = {
 	ignore: [/vite-env\.d\.ts$/],
 };
 
+const COMPONENT_FILES = ['**/*.tsx', '**/*.jsx'];
+
+/**
+ * React, added by the `react` option. `@eslint-react`, because
+ * eslint-plugin-react doesn't support ESLint 10. Its strict presets carry the
+ * Rules of Hooks and the React Compiler rules, so eslint-plugin-react-hooks
+ * would only report everything twice. Class components are an error, so the
+ * class-only rules of the old React block have no successor.
+ */
+const REACT_CONFIGS = [
+	{
+		...eslintReact.configs['strict-type-checked'],
+		files: ['**/*.tsx'],
+		rules: {
+			...eslintReact.configs['strict-type-checked'].rules,
+			// Needs type information, so TypeScript components only.
+			'@eslint-react/no-unused-props': 'error',
+		},
+	},
+	{
+		...eslintReact.configs.strict,
+		files: ['**/*.jsx'],
+	},
+	{
+		files: COMPONENT_FILES,
+		plugins: { 'react-refresh': reactRefresh.plugin },
+		rules: {
+			// The old block's rules at its levels, where @eslint-react has one.
+			'@eslint-react/dom-no-missing-iframe-sandbox': 'error',
+			'@eslint-react/dom-no-script-url': 'error',
+			'@eslint-react/dom-no-string-style-prop': 'error',
+			'@eslint-react/dom-no-unknown-property': 'error',
+			'@eslint-react/jsx-no-useless-fragment': 'error',
+			'@eslint-react/no-array-index-key': 'error',
+			'@eslint-react/no-unstable-context-value': 'error',
+			'@eslint-react/use-state': 'error',
+
+			'@stylistic/jsx-closing-bracket-location': [
+				'error',
+				'line-aligned',
+			],
+			'@stylistic/jsx-closing-tag-location': 'error',
+			'@stylistic/jsx-curly-brace-presence': [
+				'error',
+				{
+					props: 'never',
+					children: 'never',
+					propElementValues: 'always',
+				},
+			],
+			'@stylistic/jsx-curly-newline': [
+				'error',
+				{
+					multiline: 'consistent',
+					singleline: 'consistent',
+				},
+			],
+			'@stylistic/jsx-curly-spacing': [
+				'error',
+				'never',
+				{
+					allowMultiline: true,
+				},
+			],
+			'@stylistic/jsx-equals-spacing': ['error', 'never'],
+			'@stylistic/jsx-first-prop-new-line': [
+				'error',
+				'multiline-multiprop',
+			],
+			'@stylistic/jsx-indent-props': ['error', 'tab'],
+			'@stylistic/jsx-max-props-per-line': [
+				'error',
+				{
+					maximum: 1,
+					when: 'multiline',
+				},
+			],
+			'@stylistic/jsx-pascal-case': [
+				'error',
+				{
+					allowAllCaps: true,
+				},
+			],
+			'@stylistic/jsx-self-closing-comp': 'error',
+			// react/jsx-boolean-value and react/jsx-fragments moved here.
+			'@stylistic/jsx-shorthand-boolean': 'error',
+			'@stylistic/jsx-shorthand-fragment': 'error',
+			'@stylistic/jsx-tag-spacing': [
+				'error',
+				{
+					beforeSelfClosing: 'always',
+				},
+			],
+
+			'react-refresh/only-export-components': [
+				'warn',
+				{
+					allowConstantExport: true,
+				},
+			],
+		},
+	},
+	{
+		...testingLibrary.configs['flat/react'],
+		files: ['tests/**'],
+		ignores: ['tests/e2e/**'],
+	},
+];
+
 /**
  * Options of {@link galeed}.
  * @typedef {object} GaleedOptions
@@ -60,17 +169,20 @@ const FILENAME_CASE = {
  * tsconfig.json lives. Pass `import.meta.dirname` from eslint.config.js.
  * @property {string[]} [ignores] - Extra glob patterns to ignore, on top of
  * the build, test and agent folders below.
+ * @property {boolean} [react] - Lint React: components (`.tsx`, `.jsx`) and
+ * Testing Library in `tests/`. Off by default.
  */
 
 /**
  * The shared flat config: JavaScript, TypeScript (type-checked), Astro, JSON,
- * YAML, Vitest (`tests/`) and Playwright (`tests/e2e/`).
- * @param {GaleedOptions} options - Where the project's tsconfig.json is, and
- * what else to ignore.
+ * YAML, Vitest (`tests/`) and Playwright (`tests/e2e/`), plus React with the
+ * `react` option.
+ * @param {GaleedOptions} options - Where the project's tsconfig.json is, what
+ * else to ignore, and whether to lint React.
  * @returns {import('eslint').Linter.Config[]} The config array, for
  * eslint.config.js to export (or extend).
  */
-export const galeed = ({ tsconfigRootDir, ignores = [] }) =>
+export const galeed = ({ tsconfigRootDir, ignores = [], react = false }) =>
 	// defineConfig replaces the deprecated tseslint.config() and supports `extends`.
 	defineConfig(
 		{
@@ -148,13 +260,6 @@ export const galeed = ({ tsconfigRootDir, ignores = [] }) =>
 					ecmaFeatures: {
 						jsx: true,
 					},
-				},
-			},
-
-			settings: {
-				react: {
-					pragma: 'React',
-					version: 'detect',
 				},
 			},
 
@@ -750,220 +855,7 @@ export const galeed = ({ tsconfigRootDir, ignores = [] }) =>
 			},
 		},
 
-		// {
-		// 	files: ['**/*.tsx', '**/*.jsx'],
-		// 	...reactPlugin.configs.flat.recommended,
-		// 	...reactPlugin.configs.flat['jsx-runtime'],
-		// 	languageOptions: {
-		// 		...reactPlugin.configs.flat.recommended.languageOptions,
-		// 	},
-		// 	plugins: {
-		// 		react: reactPlugin,
-		// 		'react-hooks': reactHooks,
-		// 		'react-refresh': reactRefresh,
-		// 	},
-
-		// 	rules: {
-		// 		...reactHooks.configs.recommended.rules,
-		// 		'@typescript-eslint/member-ordering': 'off',
-		// 		'sort-class-members/sort-class-members': 'off',
-		// 		'react/boolean-prop-naming': [
-		// 			'error',
-		// 			{
-		// 				rule: '^(is|has|can|should|did|will)[A-Z]([A-Za-z0-9]*)$',
-		// 				message:
-		// 					"'{{ propName }}' must start with 'is', 'has', or 'can'. For example: `isEnabled`.",
-		// 				validateNested: true,
-		// 			},
-		// 		],
-
-		// 		'react/default-props-match-prop-types': [
-		// 			'error',
-		// 			{
-		// 				allowRequiredDefaults: false,
-		// 			},
-		// 		],
-
-		// 		'react/destructuring-assignment': ['error', 'always'],
-
-		// 		'react/forbid-foreign-prop-types': [
-		// 			'warn',
-		// 			{
-		// 				allowInPropTypes: true,
-		// 			},
-		// 		],
-
-		// 		'react/forbid-prop-types': [
-		// 			'error',
-		// 			{
-		// 				forbid: ['any', 'array', 'object'],
-		// 				checkContextTypes: true,
-		// 				checkChildContextTypes: true,
-		// 			},
-		// 		],
-
-		// 		'react/function-component-definition': [
-		// 			'error',
-		// 			{
-		// 				namedComponents: ['function-declaration', 'arrow-function'],
-		// 				unnamedComponents: 'arrow-function',
-		// 			},
-		// 		],
-
-		// 		'react/hook-use-state': [
-		// 			'error',
-		// 			{
-		// 				allowDestructuredState: true,
-		// 			},
-		// 		],
-
-		// 		'react/iframe-missing-sandbox': 'error',
-		// 		'react/jsx-boolean-value': ['error', 'never'],
-		// 		'@stylistic/jsx-closing-bracket-location': [
-		// 			'error',
-		// 			'line-aligned',
-		// 		],
-		// 		'@stylistic/jsx-closing-tag-location': 'error',
-
-		// 		'@stylistic/jsx-curly-brace-presence': [
-		// 			'error',
-		// 			{
-		// 				props: 'never',
-		// 				children: 'never',
-		// 				propElementValues: 'always',
-		// 			},
-		// 		],
-
-		// 		'@stylistic/jsx-curly-newline': [
-		// 			'error',
-		// 			{
-		// 				multiline: 'consistent',
-		// 				singleline: 'consistent',
-		// 			},
-		// 		],
-
-		// 		'@stylistic/jsx-curly-spacing': [
-		// 			'error',
-		// 			'never',
-		// 			{
-		// 				allowMultiline: true,
-		// 			},
-		// 		],
-
-		// 		'@stylistic/jsx-equals-spacing': ['error', 'never'],
-
-		// 		'react/jsx-filename-extension': [
-		// 			'error',
-		// 			{
-		// 				extensions: ['.jsx', '.tsx'],
-		// 			},
-		// 		],
-
-		// 		'@stylistic/jsx-first-prop-new-line': [
-		// 			'error',
-		// 			'multiline-multiprop',
-		// 		],
-		// 		'react/jsx-fragments': 'error',
-
-		// 		'react/jsx-handler-names': [
-		// 			'error',
-		// 			{
-		// 				checkLocalVariables: true,
-		// 			},
-		// 		],
-
-		// 		'@stylistic/jsx-indent-props': ['error', 'tab'],
-
-		// 		'@stylistic/jsx-max-props-per-line': [
-		// 			'error',
-		// 			{
-		// 				maximum: 1,
-		// 				when: 'multiline',
-		// 			},
-		// 		],
-
-		// 		'react/jsx-no-bind': [
-		// 			'error',
-		// 			{
-		// 				ignoreRefs: true,
-		// 				allowArrowFunctions: true,
-		// 				allowFunctions: true,
-		// 				allowBind: false,
-		// 				ignoreDOMComponents: true,
-		// 			},
-		// 		],
-
-		// 		'react/jsx-no-constructed-context-values': 'error',
-		// 		'react/jsx-no-script-url': 'error',
-		// 		'react/jsx-no-useless-fragment': 'error',
-
-		// 		'@stylistic/jsx-pascal-case': [
-		// 			'error',
-		// 			{
-		// 				allowAllCaps: true,
-		// 			},
-		// 		],
-
-		// 		'@stylistic/jsx-props-no-multi-spaces': 'error',
-
-		// 		'@stylistic/jsx-tag-spacing': [
-		// 			'error',
-		// 			{
-		// 				beforeSelfClosing: 'always',
-		// 			},
-		// 		],
-
-		// 		'react/no-access-state-in-setstate': 'error',
-		// 		'react/no-array-index-key': 'error',
-		// 		'react/no-arrow-function-lifecycle': 'error',
-		// 		'react/no-danger': 'warn',
-		// 		'react/no-did-update-set-state': 'error',
-		// 		'react/no-invalid-html-attribute': 'error',
-		// 		'react/no-namespace': 'error',
-		// 		'react/no-redundant-should-component-update': 'error',
-		// 		'react/no-this-in-sfc': 'error',
-		// 		'react/no-typos': 'error',
-		// 		'react/no-unstable-nested-components': 'error',
-		// 		'react/no-unused-class-component-methods': 'error',
-		// 		'react/no-unused-prop-types': 'error',
-		// 		'react/no-unused-state': 'error',
-		// 		'react/no-will-update-set-state': 'error',
-		// 		'react/prefer-es6-class': ['error', 'always'],
-		// 		'react/prefer-exact-props': 'error',
-
-		// 		'react/prefer-stateless-function': [
-		// 			'error',
-		// 			{
-		// 				ignorePureComponents: true,
-		// 			},
-		// 		],
-
-		// 		'@stylistic/jsx-self-closing-comp': 'error',
-
-		// 		'react/sort-comp': 'error',
-
-		// 		'react/state-in-constructor': ['error', 'always'],
-		// 		'react/static-property-placement': ['error', 'property assignment'],
-		// 		'react/style-prop-object': 'error',
-
-		// 		'@stylistic/jsx-sort-props': [
-		// 			'warn',
-		// 			{
-		// 				callbacksLast: true,
-		// 				shorthandFirst: true,
-		// 				reservedFirst: true,
-		// 				multiline: 'last',
-		// 			},
-		// 		],
-
-		// 		'react-refresh/only-export-components': [
-		// 			'warn',
-		// 			{
-		// 				allowConstantExport: true,
-		// 			},
-		// 		],
-		// 	},
-		// },
+		...(react ? REACT_CONFIGS : []),
 		// Two objects: spreading both into one let sort-class-members' `plugins`
 		// and `rules` replace jsdoc's, so no jsdoc rule ran.
 		{
@@ -993,7 +885,6 @@ export const galeed = ({ tsconfigRootDir, ignores = [] }) =>
 			},
 		},
 		{
-			// ...testingLibrary.configs['flat/react'],
 			files: ['tests/**'],
 			ignores: ['tests/e2e/**'],
 			plugins: { vitest },

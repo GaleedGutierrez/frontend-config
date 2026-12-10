@@ -1,0 +1,26 @@
+{
+	"$schema": "https://json.schemastore.org/tsconfig",
+	"display": "React + Vite",
+	"extends": ["./base.json", "./paths.json"],
+	"compilerOptions": {
+		"target": "es2023",
+		"lib": ["ES2023", "DOM"],
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"moduleDetection": "force",
+		"jsx": "react-jsx",
+		"types": ["vite/client"],
+		"verbatimModuleSyntax": true,
+		"allowImportingTsExtensions": true,
+		"skipLibCheck": true,
+		"noEmit": true
+	},
+	"include": ["${configDir}/**/*"],
+	"exclude": [
+		"${configDir}/dist",
+		"${configDir}/dev-dist",
+		"${configDir}/coverage",
+		"${configDir}/playwright-report",
+		"${configDir}/test-results"
+	]
+}
