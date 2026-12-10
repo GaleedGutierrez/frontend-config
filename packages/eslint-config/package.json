@@ -1,6 +1,6 @@
 {
 	"name": "@galeedgutierrez/eslint-config",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "ESLint flat config: strict type-checked TypeScript, Astro, JSON, YAML, Vitest and Playwright.",
 	"keywords": [
 		"eslint",

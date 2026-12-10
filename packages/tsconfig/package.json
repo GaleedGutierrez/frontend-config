@@ -1,6 +1,6 @@
 {
 	"name": "@galeedgutierrez/tsconfig",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Strict TypeScript configs: a base for any project, one for Astro and one for React with Vite.",
 	"keywords": [
 		"tsconfig",
