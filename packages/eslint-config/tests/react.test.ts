@@ -99,5 +99,32 @@ describe('react option', () => {
 		await expect(
 			rulesOf(eslint, 'tests/e2e/app.spec.ts', 'testing-library/'),
 		).resolves.toStrictEqual([]);
+		await expect(
+			rulesOf(eslint, 'tests/e2e/app.spec.tsx', 'testing-library/'),
+		).resolves.toStrictEqual([]);
 	});
+
+	it('keeps rules that need type information to .tsx', async () => {
+		const eslint = eslintWith(true);
+
+		await expect(
+			rulesOf(eslint, 'src/app.tsx', '@eslint-react/'),
+		).resolves.toContain('@eslint-react/no-unused-props');
+		await expect(
+			rulesOf(eslint, 'src/app.jsx', '@eslint-react/'),
+		).resolves.not.toContain('@eslint-react/no-unused-props');
+	});
+
+	// ESLint checks that every configured rule exists only when it lints, so a
+	// rule a plugin renames or drops fails here instead of in a project.
+	it.each(['src/app.tsx', 'src/app.jsx', 'tests/app.test.tsx'])(
+		'configures only rules that exist, in %s',
+		async (file) => {
+			await expect(
+				eslintWith(true).lintText('export {};\n', {
+					filePath: `${cwd}/${file}`,
+				}),
+			).resolves.toHaveLength(1);
+		},
+	);
 });
