@@ -24,6 +24,24 @@ npm install --save-dev @galeedgutierrez/tsconfig
   `playwright-report`, `test-results` and `.lighthouseci`. Setting `exclude` in
   a project replaces this list, so repeat it there when adding a folder.
 
+## React with Vite
+
+```json
+{
+  "extends": "@galeedgutierrez/tsconfig/react.json"
+}
+```
+
+`react.json` extends `base.json` and adds:
+
+- **The Vite bundler settings**, as `create-vite` sets them: `moduleResolution`
+  `bundler`, `jsx` `react-jsx`, `vite/client` types, `verbatimModuleSyntax`,
+  `noEmit`.
+- **The same path aliases** as `astro.json`, from `paths.json`. Vite doesn't
+  read them by itself: enable them in `vite.config.ts`.
+- **`include` and `exclude`**: the project, minus `dist`, `dev-dist`
+  (vite-plugin-pwa), `coverage`, `playwright-report` and `test-results`.
+
 ## Any project
 
 ```json

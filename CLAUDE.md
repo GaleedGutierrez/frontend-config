@@ -7,9 +7,9 @@ code in this repository.
 
 npm workspaces monorepo with Galeed Gutierrez's shared configs, published as
 `@galeedgutierrez/tsconfig`, `@galeedgutierrez/eslint-config` and
-`@galeedgutierrez/frontend-config`. Astro only for now; an Astro + React variant
-comes later, starting from the commented React block in
-`packages/eslint-config/index.js`. Node 26 or later (`.nvmrc`), ESM.
+`@galeedgutierrez/frontend-config`, for Astro and for React with Vite (the
+ESLint `react` option and `tsconfig/react.json`). Node 26 or later (`.nvmrc`),
+ESM.
 
 Code, comments, commits and docs are English. A few Spanish comments came with
 the configs (PurgeCSS safelist, the UnoCSS `w-` rule): keep them.
@@ -19,7 +19,7 @@ the configs (PurgeCSS safelist, the UnoCSS `w-` rule): keep them.
 Every project extends these packages, so:
 
 - Fix bugs and make improvements that hold in any project. Don't remove a
-  section because one project doesn't use it (the React block, the
+  section because one project doesn't use it (the React rules, the
   class-ordering rules, the broad PurgeCSS safelist, the UnoCSS `w-` rule with
   its `--max-w-*` fallbacks).
 - A project-specific value (breakpoints, a safelist entry, CSP sources, pinned
@@ -49,13 +49,16 @@ fresh clone, because Prettier and commitlint load the built `frontend-config`.
 
 ## Structure
 
-- `packages/tsconfig/`: `base.json` (checks only) and `astro.json` (extends
-  `astro/tsconfigs/strict` and `base.json`, adds the path aliases). Paths,
-  `include` and `exclude` use `${configDir}` so they resolve from the project,
-  not from `node_modules`.
+- `packages/tsconfig/`: `base.json` (checks only), `paths.json` (the path
+  aliases), `astro.json` (extends `astro/tsconfigs/strict`, `base.json` and
+  `paths.json`) and `react.json` (extends `base.json` and `paths.json`, adds the
+  Vite bundler settings). Paths, `include` and `exclude` use `${configDir}` so
+  they resolve from the project, not from `node_modules`.
 - `packages/eslint-config/`: plain JS (`index.js`) with hand-written types
-  (`index.d.ts`), so it needs no build. `galeed({ tsconfigRootDir, ignores })`
-  returns the flat config array.
+  (`index.d.ts`), so it needs no build.
+  `galeed({ tsconfigRootDir, ignores, react })` returns the flat config array.
+  `react` adds @eslint-react (eslint-plugin-react doesn't support ESLint 10).
+  Its tests are in `packages/eslint-config/tests/`.
 - `packages/frontend-config/src/`: TypeScript, compiled to `dist/` (Node refuses
   to strip types under `node_modules`).
   - One module per tool config (`stylelint.ts`, `prettier.ts`…), each a subpath
